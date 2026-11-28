@@ -173,6 +173,8 @@ h4.fh{margin:16px 0 4px;font-size:15px}
   .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px!important;font-size:10.5px!important;border-radius:12px!important}
   .tabs .ti{font-size:18px;line-height:1}
 }
+.seg{min-width:0;overflow:hidden}
+@media (max-width:680px){.seg{padding:8px 5px;font-size:10.5px;line-height:1.3}.seg b{font-size:12.5px}}
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2) */
 /* required styles */
@@ -856,12 +858,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <header>
     <div class="kanji">新婚旅行</div>
     <p class="eyebrow">♡ Honeymoon ♡</p><h1>Mine &amp; Carmine</h1>
-    <p>Our Japan honeymoon · Tokyo → Osaka → Kyoto · 21 Dec 2026 – 8 Jan 2027</p>
+    <p>Our Japan honeymoon · Bari → Tokyo → Osaka → Kyoto → Bari · 20 Dec 2026 – 9 Jan 2027</p>
     <div class="stats">
       <div class="stat"><b id="countdown">–</b>days to go</div>
-      <div class="stat"><b>18</b>nights</div>
+      <div class="stat"><b>18</b>nights in Japan</div>
       <div class="stat"><b>3+4</b>cities + day trips</div>
-      <div class="stat"><b>4</b>flights</div>
+      <div class="stat"><b>8</b>flights</div>
     </div>
   </header>
 
@@ -903,6 +905,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <li><b>21–30 Dec:</b> E Hotel Higashi Shinjuku. <span class="links" style="display:inline-flex"><a href="https://www.google.com/maps/dir/?api=1&amp;travelmode=transit&amp;destination=E%20Hotel%20Higashi%20Shinjuku" target="_blank" rel="noopener">🚆 Back to hotel</a></span> Toei Ōedo / Fukutoshin lines at Higashi-Shinjuku Station.</li>
         <li><b>30 Dec–3 Jan:</b> APA Hotel Osaka Higobashi Ekimae Tower. <span class="links" style="display:inline-flex"><a href="https://www.google.com/maps/dir/?api=1&amp;travelmode=transit&amp;destination=APA%20Hotel%20Osaka%20Higobashi%20Ekimae%20Tower" target="_blank" rel="noopener">🚆 Back to hotel</a></span> Yotsubashi line, Higobashi Station.</li>
         <li><b>3–7 Jan:</b> Mitsui Garden Hotel Kyoto Station. <span class="links" style="display:inline-flex"><a href="https://www.google.com/maps/dir/?api=1&amp;travelmode=transit&amp;destination=Mitsui%20Garden%20Hotel%20Kyoto%20Station" target="_blank" rel="noopener">🚆 Back to hotel</a></span></li>
+        <li><b>8–9 Jan:</b> Holiday Inn Express Milan Airport (IHG). Check the airport shuttle.</li>
         <li><b>7–8 Jan:</b> Narita Tobu Hotel Airport. <span class="links" style="display:inline-flex"><a href="https://www.google.com/maps/dir/?api=1&amp;travelmode=transit&amp;destination=Narita%20Tobu%20Hotel%20Airport" target="_blank" rel="noopener">🚆 Back to hotel</a></span> Use the hotel shuttle from the airport bus stops (check times).</li>
       </ul>
       </div>
@@ -1078,7 +1081,17 @@ const M=(q)=>"https://www.google.com/maps/search/?api=1&query="+encodeURICompone
 const DIR=(to,from)=>"https://www.google.com/maps/dir/?api=1&travelmode=transit&destination="+encodeURIComponent(to)+(from?"&origin="+encodeURIComponent(from):"");
 // s = stop: [time, title, note, kind(b=booked,s=suggested,w=warning), mapQuery]
 const DAYS=[
+ {id:"d1220",date:"2026-12-20",city:"travel",title:"Bari ✈ Milan ✈ Istanbul",tags:["Flight","Departure"],stops:[
+  ["07:30","At Bari airport","Bari Karol Wojtyła Airport. Domestic flight: be there about 1½ h before. Passports in hand luggage for the whole trip!","w","Bari Karol Wojtyla Airport"],
+  ["09:10","✈ Flight Bari → Milan","Arrive 10:45.","b","Bari Karol Wojtyla Airport"],
+  ["10:45","Land in Milan","Check which Milan airport you land at and which one the Istanbul flight leaves from. If they differ (Linate ↔ Malpensa), allow about 1½ h for the transfer bus. If your bags aren't checked through to Istanbul, collect them and check in again.","w","Milan Malpensa Airport"],
+  ["11:30","Long layover","Lunch and rest at the airport, or, if you have no bags to carry, the Malpensa Express to Milano Cadorna (about 40 min) for a quick look at the Duomo. Be back at the airport by 16:00.","s","Duomo di Milano"],
+  ["16:00","Check in for Istanbul","International flight: be at the airport about 3 h before.","w","Milan Malpensa Airport"],
+  ["18:55","✈ Flight Milan → Istanbul","Arrive 23:55 (Istanbul time, 2 h ahead of Italy).","b","Milan Malpensa Airport"],
+  ["23:55","Land in Istanbul · connection to Tokyo","Follow the transfer signs to your Tokyo flight. Sleep as much as possible on the long flight to beat jet lag (Japan is 8 h ahead of Italy).","w","Istanbul Airport"]],
+  note:"A long travel day. Keep a change of clothes, toiletries, chargers and medicines in your hand luggage."},
  {id:"d1221",date:"2026-12-21",city:"tokyo",title:"Arrive in Tokyo (Narita 19:10)",tags:["Arrival","Flight"],stops:[
+  ["—","✈ Flight Istanbul → Tokyo Narita","Overnight flight, arriving 19:10 Japan time.","b","Istanbul Airport"],
   ["19:10","✈ Land at Narita","Have your Visit Japan Web QR codes ready (immigration + customs). Allow about 45–60 min to get out with your bags.","b","Narita International Airport"],
   ["~20:00","Suica, eSIM, cash","Set up Suica, switch on your eSIM, and take out cash at the 7-Eleven ATM in the arrivals area if needed.","s",""],
   ["~20:30","🚆 Narita Express → Shinjuku","Direct, about 80–90 min. Pick up your N'EX TOKYO Round Trip Ticket (¥5,200 each, bought online, valid 14 days) at the JR East Travel Service Center or the ticket machines in the airport station. Bring both passports. It also covers your trip back on 30 Dec. Suica alone is not enough for N'EX. The last N'EX leaves around 21:45, so don't linger. If you miss it, take the Keisei Skyliner to Nippori and change to the JR Yamanote line for Shinjuku.","w","Narita Airport Station"],
@@ -1222,12 +1235,19 @@ const DAYS=[
   ["~22:00","Narita Tobu Hotel Airport","Check the last hotel shuttle time. If you've missed it, a taxi takes about 10 min.","b","Narita Tobu Hotel Airport"],
   ["Night","Pack & sleep","Put tax-free purchases in your hand luggage, unopened, for customs tomorrow. Set the alarm for 06:15.","w",""]],
   note:"The flight is in the evening, so you have most of the day in Kyoto. Leave your bags at the hotel and collect them around 16:00. Fushimi Inari is only 5 min by train from Kyoto Station."},
- {id:"d0108",date:"2027-01-08",city:"travel",title:"Narita ✈ Istanbul (10:15)",tags:["Flight","Departure"],stops:[
+ {id:"d0108",date:"2027-01-08",city:"travel",title:"Narita ✈ Istanbul ✈ Milan",tags:["Flight","Departure"],stops:[
   ["06:15","Wake up · quick breakfast","Check out the evening before if the hotel allows it.","s",""],
   ["06:45","Hotel shuttle → terminal","Check the shuttle times and which terminal your airline uses (T1, T2 or T3).","w","Narita Tobu Hotel Airport"],
   ["07:15","At the airport (3 h before)","First do the customs tax-free refund for your shopping (Visit Japan Web QR), before check-in, with the items in your hand luggage. Then check in and drop your bags.","w","Narita Airport"],
   ["08:30","Security & passport control","Spend the last yen in duty free: Royce chocolate, Tokyo Banana, KitKats.","s",""],
-  ["10:15","Flight to Istanbul ✈","İyi yolculuklar, Mine & Carmine! ♡","b","Narita International Airport"]]}
+  ["10:15","✈ Flight Narita → Istanbul","Sayōnara, Japan! ♡","b","Narita International Airport"],
+  ["Eve","Land in Istanbul · connection","Follow the transfer signs to the Milan flight.","w","Istanbul Airport"],
+  ["20:50","✈ Flight Istanbul → Milan","Arrive 21:50 (Italy time).","b","Istanbul Airport"],
+  ["~22:30","🏨 Holiday Inn Express Milan Airport (IHG)","Check how to reach the hotel from the airport (hotel shuttle bus?) and its last run.","b","Holiday Inn Express Milan Malpensa Airport"]]},
+ {id:"d0109",date:"2027-01-09",city:"travel",title:"Milan ✈ Bari · home ♡",tags:["Flight","Home"],stops:[
+  ["Morning","Sleep in · breakfast at the hotel","Check out by the hotel's check-out time; ask reception to keep your bags if you go out.","s","Holiday Inn Express Milan Malpensa Airport"],
+  ["14:30","At the airport (about 1½ h before)","Domestic flight. Check your terminal.","w","Milan Malpensa Airport"],
+  ["16:05","✈ Flight Milan → Bari","Benvenuti a casa, Mine & Carmine! ♡","b","Milan Malpensa Airport"]]}
 ];
 const TODO=[
  ["Register on Visit Japan Web (immigration & customs QR, tax-free QR)","https://vjw-lp.digital.go.jp/en/"],
@@ -1242,7 +1262,9 @@ const TODO=[
  ["Check smartEX email ~5 Dec: Nozomi 5 times confirmed (5 Jan)"],
  ["Buy ICOCA & Haruka for the KIX trip on 7 Jan","https://www.westjr.co.jp/global/en/ticket/icoca-haruka/"],
  ["Check Narita Tobu Hotel shuttle times"],
- ["Online check-in for the Istanbul flight (8 Jan, 10:15)"],
+ ["Online check-in for all flights (Bari→Milan→Istanbul→Tokyo 20 Dec; Tokyo→Istanbul→Milan 8 Jan; Milan→Bari 9 Jan)"],
+ ["Check Milan airports (Linate or Malpensa?) + whether bags are checked through on 20 Dec & 8 Jan"],
+ ["Check the Holiday Inn Express airport shuttle times (arrive ~22:00 on 8 Jan)"],
  ["eSIM / SIM + Suica on both phones",null,true],
  ["Get a Wise/Revolut card + tell your bank you're travelling"],
  ["Travel insurance & a copy of passports"]
@@ -1358,6 +1380,7 @@ const SHOP=[
   ["Onitsuka Tiger sneakers","Japan-made models and colours not sold abroad.","Ginza, Shinsaibashi","Onitsuka Tiger Ginza"]]]
 ];
 const GEO={
+"Bari Karol Wojtyla Airport":[41.1389,16.7606],"Milan Malpensa Airport":[45.6301,8.7255],"Istanbul Airport":[41.2753,28.7519],"Duomo di Milano":[45.4642,9.1916],"Holiday Inn Express Milan Malpensa Airport":[45.6440,8.7660],
 "Narita International Airport":[35.7720,140.3929],"Narita Airport Station":[35.7643,140.3863],"Narita Airport":[35.7720,140.3929],"Narita Tobu Hotel Airport":[35.7832,140.3683],
 "E Hotel Higashi Shinjuku":[35.6983,139.7080],"Higashi-shinjuku Station":[35.6978,139.7072],"Shinjuku Station":[35.6896,139.7006],"Shinjuku":[35.6896,139.7006],
 "Senso-ji Asakusa":[35.7148,139.7967],"Tokyo Skytree":[35.7101,139.8107],"Asakusa tempura":[35.7115,139.7966],"Ameyoko Ueno":[35.7100,139.7745],"Ameyoko":[35.7100,139.7745],
@@ -1449,12 +1472,12 @@ let exp=false;document.getElementById("expand").onclick=e=>{exp=!exp;document.qu
 let armed=false;document.getElementById("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Click again to confirm";setTimeout(()=>{armed=false;e.target.textContent="Reset all ticks & notes"},3000);return}
   store={};save();armed=false;e.target.textContent="Reset all ticks & notes";render();renderPack();renderFood();renderShop();apply()};
 // route bar
-const segs=[["tokyo","Tokyo","21–30 Dec",9,"d1221"],["osaka","Osaka","30 Dec–3 Jan",4,"d1230"],["kyoto","Kyoto","3–7 Jan",4,"d0103"],["travel","Narita","7–8 Jan",1,"d0107"]];
+const segs=[["travel","✈ Bari","20 Dec",2,"d1220"],["tokyo","Tokyo","21–30 Dec",5.5,"d1221"],["osaka","Osaka","30 Dec–3 Jan",3.6,"d1230"],["kyoto","Kyoto","3–7 Jan",3.2,"d0103"],["travel","Narita","7–8 Jan",2.3,"d0107"],["travel","Milan","8–9 Jan",2.3,"d0108"]];
 document.getElementById("route").innerHTML=segs.map(s=>`<div class="seg" data-go="${s[4]}" style="flex:${s[3]};background:${C[s[0]]}"><b>${s[1]}</b>${s[2]}</div>`).join("");
 document.querySelectorAll(".seg").forEach(s=>s.onclick=()=>{go("plan");const d=document.getElementById(s.dataset.go);d.classList.add("open");d.scrollIntoView({behavior:"smooth",block:"start"})});
 // countdown
-(function(){const start=new Date("2026-12-21T00:00:00+09:00");const diff=Math.ceil((start-new Date())/864e5);
-  document.getElementById("countdown").textContent=diff>0?diff:(new Date()<new Date("2027-01-09")?"On trip!":"✓")})();
+(function(){const start=new Date("2026-12-20T09:10:00+01:00");const diff=Math.ceil((start-new Date())/864e5);
+  document.getElementById("countdown").textContent=diff>0?diff:(new Date()<new Date("2027-01-10")?"On trip!":"✓")})();
 
 // money calculator
 (function(){
