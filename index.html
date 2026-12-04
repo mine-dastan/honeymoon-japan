@@ -292,6 +292,36 @@ details.extra .daynote{margin-top:4px}
   .tl .stop .what{padding-top:0}
   .tl .stop input{margin-top:1px;justify-self:end}
 }
+
+/* ===== stop photos, Eat & Buy cards, lightbox ===== */
+.tl .stop{grid-template-columns:20px 48px 36px 1fr 76px;grid-template-areas:"cb t ico what pic"}
+.spic{grid-area:pic;width:76px;height:76px;border-radius:12px;object-fit:cover;cursor:zoom-in;margin-top:4px;box-shadow:0 2px 8px rgba(29,35,64,.16);background:#e8e4da}
+.stop.done .spic{filter:grayscale(1);opacity:.5}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin:8px 0 10px}
+.fcard{background:#fffefb;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(29,35,64,.06)}
+.fimg{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,#f1e8d6,#e2d5bd);display:flex;align-items:center;justify-content:center;font-size:42px}
+.fimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.fbody{padding:9px 11px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+.fbody b{font-size:15.5px}
+.fbody small{font-size:12.5px;color:#55576a;line-height:1.4}
+.fbody small.when{color:var(--tokyo)}
+.fticks{display:flex;gap:12px;align-items:center;margin-top:auto;padding-top:7px}
+.fticks label{display:flex;gap:4px;align-items:center;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;border:0!important;padding:0!important}
+.fticks input{accent-color:var(--red);width:17px;height:17px;margin:0}
+.fticks .fmap{margin-left:auto;font-size:12px;color:var(--tokyo);white-space:nowrap;text-decoration:none}
+.fcard.done{opacity:.6}.fcard.done b{text-decoration:line-through}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(10,12,25,.9);display:none;align-items:center;justify-content:center;padding:18px;cursor:zoom-out}
+.lb.on{display:flex}.lb figure{margin:0;text-align:center}
+.lb img{max-width:100%;max-height:80vh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lb figcaption{color:#fff;font-size:13px;margin-top:10px;opacity:.85}
+@media (max-width:680px){
+  .tl .stop{grid-template-columns:36px 1fr 64px;grid-template-areas:"ico t cb" "ico what pic"}
+  .spic{width:64px;height:64px;margin-top:2px}
+  .fgrid{grid-template-columns:1fr 1fr;gap:9px}
+  .fbody{padding:8px 9px 9px}.fbody b{font-size:14px}
+  .fticks{gap:10px}.fticks .fmap{font-size:0}.fticks .fmap::first-letter{font-size:15px}
+  .fdesc{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+}
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2) */
 /* required styles */
@@ -1034,7 +1064,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <!-- FOOD -->
   <section class="view" id="view-food">
     <div class="panel" style="margin-bottom:14px"><h3>🍜 What to eat</h3>
-      <p class="sub">The must-tries for each place, with the day you're there. Tick <b>M</b>/<b>C</b> when you've tried it. 📍 opens nearby places on Google Maps.</p>
+      <p class="sub">The must-tries for each place, with the day you're there. Tick <b>M</b>/<b>C</b> when you've tried it. Tap a photo to see it big.</p>
       <div id="foodlist"></div>
     </div>
     <div class="panel" style="margin-bottom:14px"><h3>🛍 Must-buys</h3>
@@ -1183,7 +1213,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div class="btnrow" style="margin-top:16px"><button class="ghost" id="reset">Reset all ticks &amp; notes</button></div>
   </section>
 
-  <footer>Directions links open Google Maps with public-transport routes. "Get there from where I am" uses your phone's location, so it works best during the trip.<br>Ticks and notes are saved in this browser only. Opening hours change around New Year, so check each official site a few days before. Sources: Kobe Maritime Museum / Kawasaki Good Times World official site and guides; Japan-guide and Osaka New Year guides.<br>Photos: Wikimedia Commons contributors, under Creative Commons licences. Tap "© Wikimedia Commons" on a day photo to see its author and licence.</footer>
+  <footer>Directions links open Google Maps with public-transport routes. "Get there from where I am" uses your phone's location, so it works best during the trip.<br>Ticks and notes are saved in this browser only. Opening hours change around New Year, so check each official site a few days before. Sources: Kobe Maritime Museum / Kawasaki Good Times World official site and guides; Japan-guide and Osaka New Year guides.<br>Photos: Wikimedia Commons contributors, under Creative Commons licences (small photos load from Wikipedia). Tap "© Wikimedia Commons" on a day photo to see its author and licence.</footer>
 </div>
 
 <script>/* Leaflet 1.9.4 — https://leafletjs.com (BSD-2-Clause) */
@@ -1615,6 +1645,74 @@ const KEY={
  d0108:["Alarm 06:15","Tax-free refund at customs BEFORE check-in","Istanbul connection: 2 h 50"],
  d0109:["Flight 16:05: be at the airport by 14:30","Check the hotel's check-out time"]
 };
+// ===== photos from Wikipedia (lead image of each article), cached on this device =====
+const WIKI={
+ "Bari Karol Wojtyla Airport":"Bari Karol Wojtyła Airport","Milan Malpensa Airport":"Malpensa Airport","Istanbul Airport":"Istanbul Airport","Duomo di Milano":"Milan Cathedral",
+ "Narita International Airport":"Narita International Airport","Narita Airport Station":"Narita Express","Narita Airport":"Narita International Airport",
+ "Higashi-shinjuku Station":"Toei Ōedo Line","Shinjuku Station":"Shinjuku Station","Shinjuku":"Shinjuku",
+ "Senso-ji Asakusa":"Sensō-ji","Tokyo Skytree":"Tokyo Skytree","Asakusa tempura":"Tempura","Ameyoko Ueno":"Ameya-Yokochō","Ameyoko":"Ameya-Yokochō",
+ "Meiji Jingu":"Meiji Shrine","Takeshita Street Harajuku":"Takeshita Street","Shibuya Scramble Crossing":"Shibuya Crossing","Shibuya Sky":"Shibuya Scramble Square",
+ "teamLab Borderless Azabudai Hills":"TeamLab Borderless","Azabudai Hills":"Azabudai Hills","Zojoji Temple":"Zōjō-ji","Roppongi Station":"Roppongi Hills",
+ "Roppongi Keyakizaka illumination":"Roppongi Hills","Tokyo City View Roppongi Hills":"Roppongi Hills Mori Tower","ARISTO Nishiazabu 1-8-12 Nishiazabu Minato-ku Tokyo":"Sushi",
+ "Tokyo Mode Gakuen Cocoon Tower":"Mode Gakuen Cocoon Tower","Tsukiji Outer Market":"Tsukiji fish market","Ginza Six":"Ginza","Kikyomon Gate Imperial Palace":"Tokyo Imperial Palace",
+ "Imperial Palace Tokyo":"Tokyo Imperial Palace","Imperial Palace East Gardens":"East Gardens of the Imperial Palace","KITTE Marunouchi":"Tokyo Station",
+ "Yokohama Station":"Yokohama Station","Nissan Global Headquarters Gallery":"Nissan","Cup Noodles Museum Yokohama":"Cupnoodles Museum Yokohama","Yokohama Red Brick Warehouse":"Yokohama Red Brick Warehouse",
+ "Yokohama Chinatown":"Yokohama Chinatown","Minato Mirai":"Minato Mirai 21","Akihabara":"Akihabara","Yanaka Ginza":"Yanaka Ginza","Odaiba Gundam":"Odaiba","Golden Gai Shinjuku":"Golden Gai",
+ "Kansai International Airport":"Kansai International Airport","Dotonbori":"Dōtonbori","Osaka Castle":"Osaka Castle","Kuromon Market":"Kuromon Market","soba Umeda":"Toshikoshi soba",
+ "Grand Front Osaka":"Grand Front Osaka","InterContinental Osaka":"Grand Front Osaka","Sumiyoshi Taisha":"Sumiyoshi-taisha","Shinsekai Osaka":"Shinsekai","Umeda Sky Building":"Umeda Sky Building",
+ "Shinsaibashi-suji":"Shinsaibashi","Osaka Tenmangu":"Osaka Tenmangū","Hozenji Yokocho":"Hōzen-ji","Osaka Station":"Osaka Station",
+ "Kyoto Station":"Kyoto Station","Kyoto Ramen Koji":"Kyoto Station","Kyoto Station Shinkansen":"N700 Series Shinkansen","Kyoto Station Isetan":"Kyoto Station","Kyoto Station Haruka":"Haruka (train)",
+ "Kinkaku-ji":"Kinkaku-ji","Ryoan-ji":"Ryōan-ji","Saga-Arashiyama Station":"Arashiyama","Arashiyama Bamboo Grove":"Bamboo Forest (Kyoto, Japan)","Tenryu-ji":"Tenryū-ji",
+ "Togetsukyo Bridge":"Togetsukyō","yudofu Arashiyama":"Yudofu","Kiyomizu-michi bus stop":"Kiyomizu-dera","Kiyomizu-dera":"Kiyomizu-dera","Sannenzaka":"Sannenzaka",
+ "3-chome-334 Kiyomizu Higashiyama Kyoto":"Japanese tea ceremony","Gion Hanamikoji":"Gion",
+ "Shin-Kobe Station":"Shin-Kobe Station","Kawasaki Good Times World Kobe":"Kobe Maritime Museum","Kobe beef Sannomiya":"Kobe beef","Nankinmachi Kobe":"Nankinmachi","Kobe Port Tower":"Kobe Port Tower","Motomachi Station Kobe":"Kobe",
+ "Kofuku-ji Nara":"Kōfuku-ji","Nara Park":"Nara Park","Todai-ji":"Tōdai-ji","Nakatanidou Nara":"Kusa mochi","Kasuga Taisha":"Kasuga-taisha","JR Nara Station":"Nara Station",
+ "Nishiki Market":"Nishiki Market","Pontocho Kyoto":"Pontochō","Fushimi Inari Taisha":"Fushimi Inari-taisha","Sanjusangendo":"Sanjūsangen-dō"
+};
+// by stop title (wins over the map query)
+const WIKIT=[["Mt Fuji bus tour","Mount Fuji"],["Sumo show","Sumo"],["Happy New Year","Hatsumōde"],["Suica, eSIM","Suica"],["Late bite","Konbini"],["Early dinner","Chankonabe"],
+ ["Lunch: monjayaki","Monjayaki"],["Christmas Eve dinner","Sushi"],["Long layover","Milan Cathedral"],["Kobe beef lunch","Kobe beef"],["Early lunch: yudōfu","Yudofu"],
+ ["Last shopping","Don Quijote (store)"],["Hatsuuri sales","Fukubukuro"],["Toshikoshi soba","Toshikoshi soba"],["Kyoto Station evening","Kyoto Tower"],["Farewell dinner","Pontochō"],
+ ["Check in ·","",1],["Check out","",1],["Drop bags","",1],["Collect bags","",1],["Holiday Inn","",1],["Narita Tobu","",1],["Pack","",1],["Wake up","",1],["Sleep in","",1],["Rest at the hotel","",1],["Back to the hotel","",1],["Walk back","",1]];
+function stopWiki(s){for(const w of WIKIT)if(s[1].includes(w[0]))return w[2]?"":w[1];return s[4]?(WIKI[s[4]]||""):""}
+const FOODWIKI={"Sushi":"Sushi","Ramen":"Ramen","Tempura":"Tempura","Monjayaki":"Monjayaki","Yakitori":"Yakitori","Tonkatsu":"Tonkatsu","Chanko-nabe":"Chankonabe","Hōtō noodles":"Hōtō",
+ "Xiaolongbao & pork buns":"Xiaolongbao","Christmas cake & KFC":"Christmas in Japan","Takoyaki":"Takoyaki","Okonomiyaki":"Okonomiyaki","Kushikatsu":"Kushikatsu","Toshikoshi soba":"Toshikoshi soba",
+ "Ozōni & osechi":"Osechi","551 Hōrai butaman":"Nikuman","Rikuro's cheesecake":"Japanese cheesecake","Kuromon Market":"Kuromon Market","Matcha everything":"Matcha","Yudōfu":"Yudofu",
+ "Kaiseki (or obanzai)":"Kaiseki","Kyoto ramen":"Ramen","Nishiki Market snacks":"Nishiki Market","Yatsuhashi":"Yatsuhashi","Kobe beef":"Kobe beef","Nankinmachi street food":"Nankinmachi",
+ "Yomogi mochi at Nakatanidō":"Kusa mochi","Kakinoha-zushi":"Kakinoha-zushi","Taiyaki":"Taiyaki","Melon pan":"Melonpan","Japanese Kit Kats":"Kit Kats in Japan","Ekiben":"Ekiben","Depachika":"Depachika",
+ "Tokyo Banana & Royce chocolate":"Tokyo Banana","Matcha & Uji tea":"Uji tea","Yatsuhashi & Kyoto sweets":"Yatsuhashi","Japanese whisky or sake":"Japanese whisky",
+ "Goshuinchō (temple stamp book)":"Goshuin","Omamori (shrine charms)":"Omamori","Japanese kitchen knife":"Japanese kitchen knife","Chopsticks & ceramics":"Chopsticks","Tenugui & furoshiki":"Furoshiki",
+ "Japanese skincare":"Shiseido","Stationery":"Itoya","Uniqlo / GU / Muji":"Uniqlo","100-yen shops":"Daiso","Fukubukuro (lucky bags)":"Fukubukuro","Anime, games, gacha":"Gashapon","Onitsuka Tiger sneakers":"Onitsuka Tiger"};
+let THUMBS={};try{THUMBS=JSON.parse(localStorage.getItem("jp-thumbs-v1")||"{}")}catch(e){}
+const saveThumbs=()=>{try{localStorage.setItem("jp-thumbs-v1",JSON.stringify(THUMBS))}catch(e){}};
+function applyThumbs(){document.querySelectorAll("img[data-wiki]").forEach(im=>{const u=THUMBS[im.dataset.wiki];if(u&&!im.dataset.set){im.dataset.set=1;im.src=u;im.hidden=false}})}
+const WAPI="https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=500&pilicense=free";
+async function loadThumbs(){applyThumbs();
+  const all=[...new Set([...document.querySelectorAll("img[data-wiki]")].map(i=>i.dataset.wiki))].filter(t=>t&&!(t in THUMBS));
+  try{
+    for(let i=0;i<all.length;i+=45){const chunk=all.slice(i,i+45);
+      const j=await fetch(WAPI+"&redirects=1&titles="+encodeURIComponent(chunk.join("|"))).then(r=>r.json());const q=j.query||{};
+      const alias={};(q.normalized||[]).forEach(n=>alias[n.from]=n.to);(q.redirects||[]).forEach(n=>alias[n.from]=n.to);
+      const byT={};Object.values(q.pages||{}).forEach(p=>byT[p.title]=p.thumbnail?p.thumbnail.source:"");
+      chunk.forEach(t=>{let x=t;for(let n=0;n<3&&alias[x];n++)x=alias[x];THUMBS[t]=byT[x]||""})}
+    // not found: try a Wikipedia search instead
+    await Promise.all(all.filter(t=>!THUMBS[t]).map(t=>fetch(WAPI+"&generator=search&gsrlimit=1&gsrsearch="+encodeURIComponent(t)).then(r=>r.json()).then(j=>{const p=Object.values((j.query||{}).pages||{})[0];THUMBS[t]=p&&p.thumbnail?p.thumbnail.source:""}).catch(()=>{})));
+    saveThumbs();
+  }catch(e){}
+  applyThumbs()}
+// tap a photo to see it big
+function lightbox(src,cap){let lb=document.getElementById("lb");if(!lb){lb=document.createElement("div");lb.id="lb";lb.className="lb";lb.innerHTML='<figure><img alt=""><figcaption></figcaption></figure>';lb.onclick=()=>lb.classList.remove("on");document.body.appendChild(lb)}
+  const im=lb.querySelector("img");im.onerror=()=>{im.onerror=null;im.src=src};im.src=src.replace(/\/\d+px-/,"/1000px-");lb.querySelector("figcaption").textContent=(cap||"")+" · Photo: Wikipedia / Wikimedia Commons";lb.classList.add("on")}
+document.addEventListener("click",e=>{const im=e.target.closest("img.spic,img.fpic");if(im&&im.src){e.stopPropagation();lightbox(im.src,im.alt)}},true);
+// photo cards for Eat & Buy
+function renderCards(boxId,DATA,pre,emo){const box=document.getElementById(boxId);let h="";
+ DATA.forEach((c,ci)=>{h+=`<h4 class="fh">${c[0]}</h4><div class="fgrid">`;c[1].forEach((it,ii)=>{const k=pre+"-"+ci+"-"+ii;const m=store[k+"m"],w=store[k+"c"];const wt=FOODWIKI[it[0]]||it[0];
+  h+=`<div class="fcard ${m&&w?"done":""}" data-k="${k}"><div class="fimg">${emo}<img class="fpic" data-wiki="${esc(wt)}" alt="${esc(it[0])}" hidden loading="lazy" onerror="this.hidden=true"></div>
+   <div class="fbody"><b>${esc(it[0])}</b><small class="fdesc">${esc(it[1])}</small><small class="when">🗓 ${esc(it[2])}</small>
+   <div class="fticks"><label><input type="checkbox" data-p="${k}m" ${m?"checked":""}>M</label><label><input type="checkbox" data-p="${k}c" ${w?"checked":""}>C</label><a class="fmap" href="${M(it[3])}" target="_blank" rel="noopener">📍 Where</a></div></div></div>`});h+="</div>"});
+ box.innerHTML=h;
+ box.querySelectorAll("input[data-p]").forEach(cb=>cb.onchange=()=>{store[cb.dataset.p]=cb.checked;save();const row=cb.closest(".fcard");const k=row.dataset.k;row.classList.toggle("done",!!(store[k+"m"]&&store[k+"c"]))});
+ applyThumbs()}
 function render(){
   const box=document.getElementById("days");box.innerHTML="";
   DAYS.forEach(d=>{
@@ -1634,8 +1732,8 @@ function render(){
       <div class="tl">${d.stops.map((s,i)=>{const k=d.id+"-"+i;const done=store[k];let prev="";for(let j=i-1;j>=0;j--){if(d.stops[j][4]){prev=d.stops[j][4];break}}
         const [ic,title]=stopIcon(s[1]);const [short,rest]=splitText(s[2]);
         const badge=s[3]==="b"?'<span class="badge b">BOOKED</span>':s[3]==="w"?'<span class="badge w">NOTE</span>':'';const rs=resFor(s[1]);const rbadge=rs?`<span class="badge ${rs[1].startsWith("!")?"r":rs[1].startsWith("✓")?"ok":"n"}">${rs[1]}</span>`:"";const rnote=rs?`<p class="resnote ${rs[1].startsWith("!")?"r":""}">🎫 ${esc(rs[2])}</p>`:"";
-        const hasMore=rest||rnote||(s[4]&&prev);
-        return `<div class="stop k-${s[3]} ${done?"done":""}"><input type="checkbox" data-k="${k}" ${done?"checked":""} aria-label="done"><div class="t">${s[0]}</div><div class="ico">${ic}</div>
+        const hasMore=rest||rnote||(s[4]&&prev);const wt=stopWiki(s);
+        return `<div class="stop k-${s[3]} ${done?"done":""}"><input type="checkbox" data-k="${k}" ${done?"checked":""} aria-label="done"><div class="t">${s[0]}</div><div class="ico">${ic}</div>${wt?`<img class="spic" data-wiki="${esc(wt)}" alt="${esc(title)}" hidden loading="lazy" onerror="this.hidden=true">`:""}
         <div class="what"><div class="st"><b>${esc(title)}</b>${rbadge}${badge}</div>${short?`<p class="short">${esc(short)}</p>`:""}
         ${(s[4]||linksFor(s[1]).length||hasMore)?`<div class="links">${linksFor(s[1]).map(l=>`<a class="book" href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join("")}${s[4]?`<a href="${M(s[4])}" target="_blank" rel="noopener">📍 Map</a><a href="${DIR(s[4])}" target="_blank" rel="noopener">🚆 Go</a>`:""}${hasMore?`<button class="morebtn">More ▾</button>`:""}</div>`:""}
         ${hasMore?`<div class="more">${rest?`<p>${esc(rest)}</p>`:""}${rnote}${s[4]&&prev?`<div class="links"><a href="${DIR(s[4],prev)}" target="_blank" rel="noopener">↪ Route from previous stop</a></div>`:""}</div>`:""}</div></div>`}).join("")}</div>
@@ -1670,7 +1768,7 @@ document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{document.querySelec
 document.getElementById("q").oninput=apply;
 let exp=false;document.getElementById("expand").onclick=e=>{exp=!exp;document.querySelectorAll(".day").forEach(d=>d.classList.toggle("open",exp));e.target.textContent=exp?"Collapse all":"Expand all"};
 let armed=false;document.getElementById("reset").onclick=e=>{if(!armed){armed=true;e.target.textContent="Click again to confirm";setTimeout(()=>{armed=false;e.target.textContent="Reset all ticks & notes"},3000);return}
-  store={};save();armed=false;e.target.textContent="Reset all ticks & notes";render();renderPack();renderFood();renderShop();apply()};
+  store={};save();armed=false;e.target.textContent="Reset all ticks & notes";render();renderPack();renderFood();renderShop();apply();applyThumbs()};
 // route bar
 const segs=[["travel","✈ Bari","20 Dec",2,"d1220"],["tokyo","Tokyo","21–30 Dec",5.5,"d1221"],["osaka","Osaka","30 Dec–3 Jan",3.6,"d1230"],["kyoto","Kyoto","3–7 Jan",3.2,"d0103"],["travel","Narita","7–8 Jan",2.3,"d0107"],["travel","Milan","8–9 Jan",2.3,"d0108"]];
 document.getElementById("route").innerHTML=segs.map(s=>`<div class="seg" data-go="${s[4]}" style="flex:${s[3]};background:${C[s[0]]}"><b>${s[1]}</b>${s[2]}</div>`).join("");
@@ -1770,21 +1868,11 @@ function renderPack(){const box=document.getElementById("packlist");let h="";
  box.querySelectorAll("input[data-p]").forEach(cb=>cb.onchange=()=>{store[cb.dataset.p]=cb.checked;save();const row=cb.closest(".pk");const k=row.dataset.k;row.classList.toggle("done",!!(store[k+"m"]&&store[k+"c"]))});
 }
 renderPack();
-function renderFood(){const box=document.getElementById("foodlist");let h="";
- FOOD.forEach((c,ci)=>{h+=`<h4 class="fh">${c[0]}</h4>`;c[1].forEach((it,ii)=>{const k="f-"+ci+"-"+ii;const m=store[k+"m"],w=store[k+"c"];
-  h+=`<div class="pk fd ${m&&w?"done":""}" data-k="${k}"><span><b>${esc(it[0])}</b> <a class="fmap" href="${M(it[3])}" target="_blank" rel="noopener">📍</a><br><small>${esc(it[1])}</small><br><small class="when">🗓 ${esc(it[2])}</small></span><label><input type="checkbox" data-p="${k}m" ${m?"checked":""}>M</label><label><input type="checkbox" data-p="${k}c" ${w?"checked":""}>C</label></div>`})});
- box.innerHTML=h;
- box.querySelectorAll("input[data-p]").forEach(cb=>cb.onchange=()=>{store[cb.dataset.p]=cb.checked;save();const row=cb.closest(".pk");const k=row.dataset.k;row.classList.toggle("done",!!(store[k+"m"]&&store[k+"c"]))});
-}
+function renderFood(){renderCards("foodlist",FOOD,"f","🍜")}
 renderFood();
-
-function renderShop(){const box=document.getElementById("shoplist");let h="";
- SHOP.forEach((c,ci)=>{h+=`<h4 class="fh">${c[0]}</h4>`;c[1].forEach((it,ii)=>{const k="s-"+ci+"-"+ii;const m=store[k+"m"],w=store[k+"c"];
-  h+=`<div class="pk fd ${m&&w?"done":""}" data-k="${k}"><span><b>${esc(it[0])}</b> <a class="fmap" href="${M(it[3])}" target="_blank" rel="noopener">📍</a><br><small>${esc(it[1])}</small><br><small class="when">🗓 ${esc(it[2])}</small></span><label><input type="checkbox" data-p="${k}m" ${m?"checked":""}>M</label><label><input type="checkbox" data-p="${k}c" ${w?"checked":""}>C</label></div>`})});
- box.innerHTML=h;
- box.querySelectorAll("input[data-p]").forEach(cb=>cb.onchange=()=>{store[cb.dataset.p]=cb.checked;save();const row=cb.closest(".pk");const k=row.dataset.k;row.classList.toggle("done",!!(store[k+"m"]&&store[k+"c"]))});
-}
+function renderShop(){renderCards("shoplist",SHOP,"s","🎁")}
 renderShop();
+loadThumbs();
 
 const t=document.querySelector(".day.today");if(t)setTimeout(()=>t.scrollIntoView({behavior:"smooth"}),300);
 </script>
